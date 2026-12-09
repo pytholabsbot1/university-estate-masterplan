@@ -74,13 +74,14 @@ const H100=W100/2,FC=6,SCO_W=9.144,SCO_D=18.288,gateV=-236;
 out.gateV=gateV;
 out.gate=addRoad(clipRect(Q,UC-26,UC+26,-400,gateV),'100');
 out.blvdPoly=addRoad(clipRect(Q,UC-H100,UC+H100,gateV,RB.c[1]),'100');
-out.spur=addRoad(clipRect(Q,uS-14,UC,RB.c[1]-4.5,RB.c[1]+4.5),'40');
+// campus link: 40 ft road off the roundabout's south-west side, running west along the university boundary to the campus gate
+const CLV=[VU,VU+W40];
+out.spur=addRoad(clipRect(Q,uS,col.R1.u0+4,CLV[0],CLV[1]),'40');
 out.com=[];
 const lotOK=r=>r.every(p=>inPoly(p,Q)&&edgeDist(p)>=BELT);
-// west high street (two terraces with a pedestrian plaza between), east terrace where the arm is wide enough
+// west high street: one continuous terrace of 16 lots; east terrace where the arm is wide enough
 const terr=(side,v0,v1)=>{const a=side<0?UC-H100-FC-SCO_D:UC+H100+FC;let n=0;for(let v=v0;v+SCO_W<=v1+1e-6;v+=SCO_W){const r=R(a,a+SCO_D,v,v+SCO_W);if(lotOK(r)){out.com.push({r,side});n++;}}return n;};
-const WP=[-230,-150.5,-138.5,-138.5+6*SCO_W];   // west terraces: 8 lots, plaza, 6 lots (S9-S14); the 4,000 sq yd plot takes the rest
-terr(-1,WP[0],WP[1]);out.plaza=R(UC-H100-FC-SCO_D,UC-H100-FC,WP[1],WP[2]);terr(-1,WP[2],WP[3]);
+terr(-1,-230,-230+16*SCO_W);out.plaza=null;
 terr(1,-230,-120);
 const comV=s=>{const v=out.com.filter(c=>c.side===s).map(c=>[c.r[0][1],c.r[2][1]]);return v.length?[Math.min(...v.map(x=>x[0])),Math.max(...v.map(x=>x[1]))]:null;};
 const wv=comV(-1),ev=comV(1);
@@ -91,13 +92,21 @@ const back=UC-H100-FC-SCO_D-LANE;
 out.lane=addRoad(clipRect(Q,back,UC-H100-FC-SCO_D,wv[0]-LANE,wv[1]+LANE),'lane');
 // lane joins the boulevard at both ends of the terrace, so service traffic loops instead of reversing
 addRoad(clipRect(Q,back,UC-H100,wv[0]-LANE,wv[0]),'lane');addRoad(clipRect(Q,back,UC-H100,wv[1],wv[1]+LANE),'lane');
-out.hub=clipRect(Q,-400,back,-200,wv[1]+LANE);
-// 4,000 sq yd commercial plot: fronts the boulevard, between the lane connector and the campus link road
-const BIG_SQM=4000*0.83612736,bigV0=wv[1]+LANE,bigV1=RB.c[1]-4.5,bigD=BIG_SQM/(bigV1-bigV0);
-out.big=R(UC-H100-bigD,UC-H100,bigV0,bigV1);
-if(!lotOK(out.big))throw new Error('4,000 sq yd plot does not fit inside the green belt');
-out.campusSpur=[[RB.c[0]-RB.r,RB.c[1]],[uS-14,RB.c[1]]];
-out.campusGate=[uS-14,VU];
+// school takes the south end of the hub (former parking court); hub keeps the rest
+const SCH=C.school??[-112,wv[1]+LANE];
+out.hub=clipRect(Q,-400,back,-200,SCH[0]);
+out.inst=clipRect(Q,-400,back,SCH[0],SCH[1]);
+// 4,000 sq yd commercial plot: boulevard on the east, service lane on the north, university boundary and
+// campus link on the south, green belt on the west; chamfered clear of the roundabout. Its west edge is a
+// straight line parallel to the boulevard, placed so the plot is exactly 4,000 sq yd.
+const BIG_SQM=4000*0.83612736,bigN=wv[1]+LANE;
+const wb=offLine([34,35],BELT),wf=p=>{const[a,b]=wb;return ((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))*Math.sign((b[0]-a[0])*(-50-a[1])-(b[1]-a[1])*(0-a[0]));};
+const ch=[[UC-H100,-42],[8,VU]],chf=p=>(ch[1][0]-ch[0][0])*(p[1]-ch[0][1])-(ch[1][1]-ch[0][1])*(p[0]-ch[0][0]);   // >0 on the plot (west) side
+const bigAt=uw=>clipHalf(clipHalf(clipRect(Q,uw,UC-H100,bigN,VU),wf),chf);
+let blo=-80,bhi=0;for(let i=0;i<60;i++){const m=(blo+bhi)/2;if(areaPoly(bigAt(m))>BIG_SQM)blo=m;else bhi=m;}
+out.big=bigAt((blo+bhi)/2);out.bigFull=areaPoly(bigAt(-200));
+out.campusSpur=null;
+out.campusGate=[uS,(CLV[0]+CLV[1])/2];
 out.arrival=clipRect(Q,UC+H100,400,(ev?ev[1]:-230)+4,VN);
 out.park=R(col[park.cols[0]].u0,col[park.cols[park.cols.length-1]].u1,park.v0,park.v1);
 out.club=R(out.park[0][0]+3,out.park[1][0]-3,park.v0+2,park.v0+37);
@@ -109,7 +118,7 @@ const A={};
 A.uni=areaPoly(UNI)/1e4*K;
 A.plot={};['500','400','250'].forEach(t=>A.plot[t]=out.plots.filter(p=>p.t===t).reduce((s,p)=>s+rectA(p.r),0)/1e4);
 A.sco=out.com.reduce((s,c)=>s+rectA(c.r),0)/1e4;
-A.hub=areaPoly(out.hub)/1e4*K;A.big=rectA(out.big)/1e4;A.club=rectA(out.club)/1e4*K;
+A.hub=areaPoly(out.hub)/1e4*K;A.inst=areaPoly(out.inst)/1e4*K;A.big=areaPoly(out.big)/1e4;A.club=rectA(out.club)/1e4*K;
 A.park=(rectA(out.park)-rectA(out.club))/1e4*K;
 const rc={'100':0,'60':0,'40':0,'lane':0,'park':0},s=C.grid??0.5;
 let bb=[1e9,1e9,-1e9,-1e9];Q.forEach(p=>{bb=[Math.min(bb[0],p[0]),Math.min(bb[1],p[1]),Math.max(bb[2],p[0]),Math.max(bb[3],p[1])];});
@@ -122,11 +131,11 @@ for(let uu=bb[0];uu<bb[2];uu+=s)for(let vv=bb[1];vv<bb[3];vv+=s){const p=[uu+s/2
 A.road={};for(const k in rc)A.road[k]=rc[k]*s*s/1e4*K;
 A.net=SITE_HA-A.uni;
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-A.green=A.net-sum(A.plot)-A.sco-A.hub-A.big-A.club-A.park-sum(A.road);
+A.green=A.net-sum(A.plot)-A.sco-A.hub-A.big-A.inst-A.club-A.park-sum(A.road);
 out.A=A;out.NET=A.net;
 const n={};['500','400','250'].forEach(t=>n[t]=out.plots.filter(p=>p.t===t).length);out.n=n;
 // legacy summary used by run.js
-out.ha={plot:sum(A.plot),road:sum(A.road),green:A.green+A.park,com:A.sco+A.hub+A.big,amen:A.club,uni:A.uni};
+out.ha={plot:sum(A.plot),road:sum(A.road),green:A.green+A.park,com:A.sco+A.hub+A.big,amen:A.inst+A.club,uni:A.uni};
 out.plotHaExact=sum(A.plot);
 G.LAYOUT=out;G.GEO={xy,toUV,Q,R,inPoly,edgeDist,inTown,uS,UNI,K,clipHalf,clipRect,areaPoly,VU,BELT};
 })(typeof window!=='undefined'?window:globalThis);
