@@ -33,7 +33,7 @@ tr.hl td{font-weight:bold;color:#5c4718}
 <div class="sheet">
 <div class="planbox"><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="side">
- <div class="brand"><div class="k">CONCEPT MASTER PLAN · V4</div>
+ <div class="brand"><div class="k">CONCEPT MASTER PLAN · V5</div>
  <h1>THE UNIVERSITY ESTATE</h1>
  <div class="s">Premium gated plotted township with an integrated 25-acre university campus<br>Jot Sadruddin + Jot Dariya · Tehsil Pahari · District Deeg · Rajasthan</div></div>
  <h3>Site statement</h3>
@@ -45,7 +45,7 @@ tr.hl td{font-weight:bold;color:#5c4718}
  <h3>Key</h3>
  <ul class="key" id="key"></ul>
  <div class="note" id="note"></div>
- <div class="tb"><div><span>Gross site</span>28.40 ha · 70.18 acres</div><div><span>Drawing</span>MP-01 · Rev V4</div><div><span>Date / scale</span><span id="dt" style="display:inline;color:inherit;font-size:inherit;letter-spacing:0;text-transform:none"></span> · scale bar</div><div><span>Status</span>Concept, not for construction</div></div>
+ <div class="tb"><div><span>Gross site</span>28.40 ha · 70.18 acres</div><div><span>Drawing</span>MP-01 · Rev V5</div><div><span>Date / scale</span><span id="dt" style="display:inline;color:inherit;font-size:inherit;letter-spacing:0;text-transform:none"></span> · scale bar</div><div><span>Status</span>Concept, not for construction</div></div>
 </div></div>
 <script src="layout.js"></script>
 <script>
@@ -79,7 +79,7 @@ const rect=(u0,u1,v0,v1,a)=>poly(R(u0,u1,v0,v1),a);
 const line=(pts,a)=>el('path',Object.assign({d:dP(pts,false),fill:'none'},a),null,G);
 const text=(u,v,s,a,par)=>{const p=xy(u,v);return el('text',Object.assign({x:p[0],y:p[1],'text-anchor':'middle','dominant-baseline':'middle',transform:`rotate(${a.rot??ROT} ${p[0]} ${p[1]})`},a),s,par||G);};
 // palette
-const CL={p500:'#ecd29b',p400:'#f3e1b6',p250:'#faf0d8',sco:'#f5d9bd',hub:'#f1dcc6',inst:'#efd3d9',club:'#e6d9f0',green:'#bcd796',uni:'#e7dfcd',r100:'#5f5e5a',r60:'#75736d',r40:'#8f8c85',lane:'#a8a49b',park:'#b9b4a8',foot:'#ddd5c2',trail:'#e4cfa3'};
+const CL={p500:'#ecd29b',p400:'#f3e1b6',p250:'#faf0d8',sco:'#f5d9bd',hub:'#f1dcc6',big:'#e8b98c',club:'#e6d9f0',green:'#bcd796',uni:'#e7dfcd',r100:'#5f5e5a',r60:'#75736d',r40:'#8f8c85',lane:'#a8a49b',park:'#b9b4a8',foot:'#ddd5c2',trail:'#e4cfa3'};
 // ---------- base ----------
 poly(Q,{fill:'url(#lawn)'});
 poly(UNI,{fill:'url(#hatch)'});
@@ -88,7 +88,6 @@ el('path',{d:dP(Q),fill:'none',stroke:CL.trail,'stroke-width':3.2,'stroke-dashar
 el('path',{d:dP(Q),fill:'none',stroke:'#cdb27c','stroke-width':3.2,'stroke-dasharray':'.3 2.2'},null,G);
 poly(UNI,{fill:'url(#hatch)'});
 poly(Lx.hub,{fill:CL.hub});
-poly(Lx.inst,{fill:CL.inst});
 // ---------- roads ----------
 const RF={'100':CL.r100,'60':CL.r60,'40':CL.r40,lane:CL.lane,park:CL.park};
 Lx.roads.forEach(r=>poly(r.pts,{fill:CL.foot,stroke:CL.foot,'stroke-width':2.4}));
@@ -141,11 +140,16 @@ const place=(u0,u1,v0,v1,pl,a)=>{for(let k=0;k<20;k++){const r=R(u0+k,u1,v0,v1);
 const bld={fill:'#fffaf0',stroke:'#7d6230','stroke-width':.7,filter:'url(#sh)'};
 const hotel=place(-40,-20,-196,-158,Lx.hub,bld);
 const mall=place(-50,-20,-146,-100,Lx.hub,bld);
-const hubPk=place(-56,-20,-92,-66,Lx.hub,{fill:CL.park});
+const hubPk=place(-56,-20,-97,-81,Lx.hub,{fill:CL.park});
 if(hubPk){const u0=hubPk[0][0],u1=hubPk[1][0],v0=hubPk[0][1],v1=hubPk[2][1];for(let v=v0+1;v<v1;v+=2.6){line([[u0+1,v],[u0+6,v]],{stroke:'#fff','stroke-width':.25});line([[u1-6,v],[u1-1,v]],{stroke:'#fff','stroke-width':.25});}}
-// institutional: school + healthcare
-const school=place(-56,-22,-51,-31,Lx.inst,bld);
-const clinic=place(-16,5,-51,-31,Lx.inst,bld);
+// 4,000 sq yd commercial plot: boundary, 6 m setback line, size and dimensions
+{const b=Lx.big,u0=b[0][0],u1=b[1][0],v0=b[0][1],v1=b[2][1];poly(b,{fill:CL.big,stroke:'#8a5a3a','stroke-width':.8});
+ rect(u0+6,u1-6,v0+6,v1-6,{fill:'none',stroke:'#8a5a3a','stroke-width':.4,'stroke-dasharray':'2 1.5'});
+ const um=(u0+u1)/2,vm=(v0+v1)/2;
+ text(um,vm-6,'COMMERCIAL PLOT',{'font-size':3.6,'font-weight':'bold',fill:'#5c3a1e','letter-spacing':.4});
+ text(um,vm,'4,000 sq yd',{'font-size':4.6,'font-weight':'bold',fill:'#5c3a1e'});
+ text(um,v0+3,(u1-u0).toFixed(1)+' m ('+((u1-u0)/0.3048).toFixed(0)+' ft)',{'font-size':2.6,fill:'#5c3a1e'});
+ text(u1-3,vm+12,(v1-v0).toFixed(1)+' m ('+((v1-v0)/0.3048).toFixed(0)+' ft)',{'font-size':2.6,fill:'#5c3a1e',rot:VROT});}
 // ---------- plots ----------
 const PF={'500':CL.p500,'400':CL.p400,'250':CL.p250};
 Lx.plots.forEach(p=>{poly(p.r,{fill:PF[p.t],stroke:'#a99561','stroke-width':.4});
@@ -172,7 +176,7 @@ const ar=Lx.arrival;let pond=[];const arU=v=>{const us=[];for(let i=0;i<ar.lengt
 // ---------- trees ----------
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
 const inR=(p,r)=>p[0]>=r[0][0]&&p[0]<=r[1][0]&&p[1]>=r[0][1]&&p[1]<=r[2][1];
-const blocked=p=>Lx.roads.some(r=>inPoly(p,r.pts))||Lx.plots.some(q=>inR(p,q.r))||Lx.com.some(q=>inR(p,q.r))||inPoly(p,Lx.hub)||inPoly(p,Lx.inst)||inR(p,cb)||Math.hypot(p[0]-Lx.RB.c[0],p[1]-Lx.RB.c[1])<Lx.RB.r+2||inPoly(p,lk)||(pond.length&&inPoly(p,pond))||inR(p,R(Lx.plaza[0][0]-6,Lx.plaza[1][0]+6,Lx.plaza[0][1],Lx.plaza[2][1]));
+const blocked=p=>Lx.roads.some(r=>inPoly(p,r.pts))||Lx.plots.some(q=>inR(p,q.r))||Lx.com.some(q=>inR(p,q.r))||inPoly(p,Lx.hub)||inR(p,Lx.big)||inR(p,cb)||Math.hypot(p[0]-Lx.RB.c[0],p[1]-Lx.RB.c[1])<Lx.RB.r+2||inPoly(p,lk)||(pond.length&&inPoly(p,pond))||inR(p,R(Lx.plaza[0][0]-6,Lx.plaza[1][0]+6,Lx.plaza[0][1],Lx.plaza[2][1]));
 const tree=(u,v,r,k)=>{const p=xy(u,v);el('circle',{cx:p[0]+r*.3,cy:p[1]+r*.4,r,fill:'#2b3a1f',opacity:.25},null,G);el('circle',{cx:p[0],cy:p[1],r,fill:`url(#${k||'t1'})`},null,G);};
 const palm=(u,v)=>{const p=xy(u,v);const g=el('g',{transform:`translate(${p[0]} ${p[1]})`},null,G);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;el('path',{d:`M0 0 Q${Math.cos(a+.4)*1.6} ${Math.sin(a+.4)*1.6} ${Math.cos(a)*2.6} ${Math.sin(a)*2.6}`,stroke:'#3f7a34','stroke-width':.7,fill:'none','stroke-linecap':'round'},null,g);}el('circle',{r:.6,fill:'#6d5a35'},null,g);};
 // palms + flowering trees on the boulevard median, shade trees on its footpaths
@@ -216,8 +220,7 @@ call(UC-15.24-6-9.14,-205,'High-street SCO shops with forecourt parking');
 call(...ctr(Lx.plaza),'Shop plaza with fountain');
 if(hotel)call(...ctr(hotel),'Boutique hotel');
 if(mall)call(...ctr(mall),'Commercial hub: retail and F&B');
-if(school)call(...ctr(school),'School');
-if(clinic)call(...ctr(clinic),'Healthcare centre');
+{const b=Lx.big;call(b[0][0]+8,(b[0][1]+b[2][1])/2+12,'4,000 sq yd commercial plot on the 100 ft boulevard');}
 call(Lx.RB.c[0]+Lx.RB.r+7,Lx.RB.c[1],'Landmark roundabout with fountain');
 call(cg[0]-12,cg[1]+8,'University campus gate');
 call(uS-110,170,'University campus, 25 acres (indicative, by others)');
@@ -239,7 +242,7 @@ const lg=el('g',{transform:`translate(${vx+12} ${vy+12})`});
 const items=[
  ['h','LEGEND'],
  ['s','500 sq yd plot (50×90 ft)',CL.p500],['s','400 sq yd plot (40×90 ft)',CL.p400],['s','250 sq yd plot (30×75 ft)',CL.p250],
- ['s','SCO shop lot (30×60 ft)',CL.sco],['s','Commercial hub and hotel',CL.hub],['s','Institutional',CL.inst],['s','Clubhouse and amenities',CL.club],
+ ['s','SCO shop lot (30×60 ft)',CL.sco],['s','Commercial hub and hotel',CL.hub],['s','4,000 sq yd commercial plot',CL.big],['s','Clubhouse and amenities',CL.club],
  ['s','Parks and landscape','url(#lawn)'],['s','Water body','url(#wat)'],['s','University campus (by others)','url(#hatch)'],
  ['g','ROADS'],['r','100 ft boulevard',CL.r100],['r','60 ft avenue',CL.r60],['r','40 ft road',CL.r40],['r','Service lane (20 ft)',CL.lane],['r','Parking',CL.park],['s','Footpath / plaza','url(#pav)'],
  ['g','SYMBOLS'],['t','Trees and palms'],['j','Jogging trail'],['b','Site boundary'],['u','University boundary'],['n','Plot number / shop number']];
@@ -266,15 +269,15 @@ document.getElementById('site').innerHTML=`<tr><th>Item</th><th>ha</th><th>acres
 const plotHa=sum(A.plot),roadHa=sum(A.road);
 const groups=[
  ['1','Residential plots (sellable)',CL.p500,[['500 sq yd plots',A.plot['500']],['400 sq yd plots',A.plot['400']],['250 sq yd plots',A.plot['250']]]],
- ['2','Commercial (sellable)',CL.sco,[['SCO shop lots',A.sco],['Commercial hub and hotel',A.hub]]],
- ['3','Public and semi-public',CL.inst,[['Institutional: school and healthcare',A.inst],['Clubhouse and amenities',A.club]]],
+ ['2','Commercial (sellable)',CL.sco,[['SCO shop lots',A.sco],['4,000 sq yd commercial plot',A.big],['Commercial hub and hotel',A.hub]]],
+ ['3','Clubhouse and amenities',CL.club,[['Clubhouse, pool and gym',A.club]]],
  ['4','Roads and circulation',CL.r60,[['100 ft boulevard, gate plaza, roundabout',A.road['100']],['60 ft avenue',A.road['60']],['40 ft roads (incl. north link, south loop, campus link)',A.road['40']],['Service lane',A.road.lane],['Parking forecourts',A.road.park]]],
  ['5','Parks and open space',CL.green,[['Central park and lake',A.park],['Arrival green, green belt and landscape',A.green]]]];
 const row=(cls,lab,h,sw)=>`<tr class="${cls}"><td>${sw?`<span class="sw" style="background:${sw}"></span>`:''}${lab}</td><td>${h.toFixed(3)}</td><td>${ac(h)}</td><td>${sy2(h)}</td><td>${(h/NET*100).toFixed(2)}%</td></tr>`;
 let lu='<tr><th>Use</th><th>ha</th><th>acres</th><th>sq yd</th><th>% of net</th></tr>';let tot=0;
 groups.forEach(([no,t,c,rows])=>{const h=rows.reduce((s,r)=>s+r[1],0);tot+=h;lu+=row('grp',no+'. '+t,h,c);rows.forEach(([l,v])=>lu+=row('sub',l,v));});
 lu+=row('tot','Total township',tot);
-const sell=plotHa+A.sco+A.hub;
+const sell=plotHa+A.sco+A.big+A.hub;
 lu+=row('hl','Sellable area (1 + 2)',sell);
 lu+=`<tr class="hl"><td>Plotted residential: % of gross site</td><td></td><td></td><td></td><td>${(plotHa/28.4*100).toFixed(2)}%</td></tr>`;
 document.getElementById('lu').innerHTML=lu;
@@ -283,7 +286,8 @@ const PS=[['500','50 × 90','15.24 × 27.43',500,CL.p500],['400','40 × 90','12.
 document.getElementById('ps').innerHTML=`<tr><th>Type</th><th>Size ft</th><th>Size m</th><th>Nos</th><th>Mix</th><th>sq yd</th><th>ha</th></tr>`+
  PS.map(([t,f,m,sq,c])=>`<tr><td><span class="sw" style="background:${c}"></span>${t} sq yd</td><td>${f}</td><td>${m}</td><td>${nn[t]}</td><td>${pp(nn[t])}</td><td>${(nn[t]*sq).toLocaleString('en-IN')}</td><td>${A.plot[t].toFixed(3)}</td></tr>`).join('')+
  `<tr class="tot"><td>Residential total</td><td></td><td></td><td>${T}</td><td>100%</td><td>${(nn['500']*500+nn['400']*400+nn['250']*250).toLocaleString('en-IN')}</td><td>${plotHa.toFixed(3)}</td></tr>
- <tr><td><span class="sw" style="background:${CL.sco}"></span>SCO shop lot</td><td>30 × 60</td><td>9.14 × 18.29</td><td>${Lx.com.length}</td><td></td><td>${(Lx.com.length*200).toLocaleString('en-IN')}</td><td>${A.sco.toFixed(3)}</td></tr>`;
+ <tr><td><span class="sw" style="background:${CL.sco}"></span>SCO shop lot</td><td>30 × 60</td><td>9.14 × 18.29</td><td>${Lx.com.length}</td><td></td><td>${(Lx.com.length*200).toLocaleString('en-IN')}</td><td>${A.sco.toFixed(3)}</td></tr>
+ <tr><td><span class="sw" style="background:${CL.big}"></span>Commercial plot (frontage × depth)</td><td>${((Lx.big[2][1]-Lx.big[0][1])/0.3048).toFixed(0)} × ${((Lx.big[1][0]-Lx.big[0][0])/0.3048).toFixed(0)}</td><td>${(Lx.big[2][1]-Lx.big[0][1]).toFixed(2)} × ${(Lx.big[1][0]-Lx.big[0][0]).toFixed(2)}</td><td>1</td><td></td><td>4,000</td><td>${A.big.toFixed(3)}</td></tr>`;
 document.getElementById('note').innerHTML=`Plots and shop lots are drawn at their exact sold sizes and their areas are calculated from those sizes. Zone areas are exact polygon areas, scaled to the 28.40 ha traced site (factor ${K.toFixed(4)}). Roads are measured on a 0.5 m grid so junctions are counted once. Open space is the balance, so the area statement adds up to the net township exactly. The campus layout is indicative and by others. The boundary is traced from BhuNaksha. The south-west edge and plots 1510 and 1513 need a patwari demarcation and a DGPS survey before approval. Check against the current Rajasthan Township Policy and the land-conversion order.`;
 document.getElementById('dt').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 window.__done=true;
